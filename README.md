@@ -1,7 +1,6 @@
 # PDDE — Personal Decision & Delegation Engine
 
-A rule-based task delegation system that evaluates team members against task parameters
-and recommends the most suitable person for each task.
+
 
 ---
 
