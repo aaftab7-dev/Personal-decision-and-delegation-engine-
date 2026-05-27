@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDDE — Personal Decision & Delegation Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #16161f;
+  --card: #1a1a26;
+  --card2: #1f1f2e;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #6c63ff;
+  --accent2: #a78bfa;
+  --green: #34d399;
+  --red: #f87171;
+  --yellow: #fbbf24;
+  --text: #e8e8f0;
+  --text2: #9999bb;
+  --text3: #55556a;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --display: 'Syne', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  min-height: 100vh;
+  display: flex;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  width: 220px;
+  min-height: 100vh;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-mark {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.logo-sub {
+  font-size: 9px;
+  font-family: var(--mono);
+  color: var(--text3);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-section {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 12px 8px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 400;
+  transition: all 0.15s;
+  border: 1px solid transparent;
+}
+
+.nav-item:hover {
+  background: var(--card);
+  color: var(--text);
+}
+
+.nav-item.active {
+  background: rgba(108,99,255,0.15);
+  border-color: rgba(108,99,255,0.3);
+  color: var(--accent2);
+}
+
+.nav-icon {
+  width: 16px;
+  height: 16px;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.nav-item.active .nav-icon { opacity: 1; }
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.version-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  text-align: center;
+}
+
+/* ── Main Content ── */
+.main {
+  margin-left: 220px;
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: 56px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-title {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.stat-pill span { color: var(--text); font-weight: 500; }
+
+.content {
+  padding: 28px;
+  flex: 1;
+}
+
+/* ── Pages ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── Cards ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.card-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.card-sub {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+
+/* ── Grid ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.gap-16 { gap: 16px; }
+
+/* ── Stats Row ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent-line, var(--accent));
+}
+
+.stat-value {
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text);
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 6px;
+  font-family: var(--mono);
+  letter-spacing: 0.5px;
+}
+
+/* ── Form ── */
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 6px;
+}
+
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(108,99,255,0.12);
+}
+
+.form-textarea { resize: vertical; min-height: 70px; }
+.form-select { cursor: pointer; }
+
+.range-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.range-input {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 4px;
+  background: var(--bg3);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+
+.range-value {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent2);
+  min-width: 24px;
+  text-align: right;
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: var(--sans);
+  font-weight: 500;
+  transition: all 0.15s;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover { background: #5a52e0; transform: translateY(-1px); }
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+}
+
+.btn-ghost:hover { background: var(--card2); color: var(--text); }
+
+.btn-danger {
+  background: rgba(248,113,113,0.15);
+  border: 1px solid rgba(248,113,113,0.3);
+  color: var(--red);
+}
+
+.btn-danger:hover { background: rgba(248,113,113,0.25); }
+
+.btn-green {
+  background: rgba(52,211,153,0.15);
+  border: 1px solid rgba(52,211,153,0.3);
+  color: var(--green);
+}
+
+.btn-green:hover { background: rgba(52,211,153,0.25); }
+
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* ── Table ── */
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 4px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+tbody td {
+  padding: 12px 12px;
+  font-size: 13px;
+  color: var(--text2);
+}
+
+tbody td:first-child { color: var(--text); font-weight: 500; }
+
+/* ── Badges ── */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-family: var(--mono);
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+
+.badge-green { background: rgba(52,211,153,0.15); color: var(--green); }
+.badge-yellow { background: rgba(251,191,36,0.15); color: var(--yellow); }
+.badge-red { background: rgba(248,113,113,0.15); color: var(--red); }
+.badge-purple { background: rgba(108,99,255,0.15); color: var(--accent2); }
+.badge-gray { background: rgba(255,255,255,0.07); color: var(--text3); }
+
+/* ── Score Bar ── */
+.score-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--bg3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.score-text {
+  font-family: var(--mono);
+  font-size: 12px;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* ── Delegation Result Card ── */
+.result-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.result-winner {
+  background: linear-gradient(135deg, rgba(108,99,255,0.2) 0%, rgba(167,139,250,0.1) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.winner-avatar {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.winner-info { flex: 1; }
+.winner-name { font-family: var(--display); font-weight: 700; font-size: 18px; }
+.winner-role { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+.winner-score {
+  text-align: right;
+}
+
+.winner-score-val {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 36px;
+  background: linear-gradient(135deg, var(--green), #6ee7b7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1;
+}
+
+.winner-score-label {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.result-breakdown {
+  padding: 16px 24px;
+}
+
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.breakdown-row:last-child { border-bottom: none; }
+
+.breakdown-label { color: var(--text2); font-family: var(--mono); }
+.breakdown-val { color: var(--text); font-weight: 500; }
+
+/* ── Ranking List ── */
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+
+.rank-item:last-child { border-bottom: none; }
+.rank-item:hover { background: rgba(255,255,255,0.02); }
+
+.rank-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  width: 20px;
+  text-align: center;
+}
+
+.rank-num.first { color: var(--yellow); }
+.rank-num.second { color: var(--text2); }
+
+.rank-avatar {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 12px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.rank-name { flex: 1; font-size: 13px; color: var(--text); }
+.rank-role { font-size: 11px; color: var(--text2); }
+
+/* ── Radial Meter ── */
+.meter-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.meter {
+  background: var(--bg3);
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+}
+
+.meter-val {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.meter-label {
+  font-size: 9px;
+  font-family: var(--mono);
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 3px;
+}
+
+/* ── Empty States ── */
+.empty {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--text3);
+}
+
+.empty-icon {
+  font-size: 36px;
+  margin-bottom: 12px;
+}
+
+.empty-title {
+  font-family: var(--display);
+  font-size: 15px;
+  color: var(--text2);
+  margin-bottom: 6px;
+}
+
+.empty-sub {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ── Toast ── */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 9999;
+}
+
+.toast {
+  background: var(--card2);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  animation: slideIn 0.2s ease;
+  max-width: 300px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error { border-left: 3px solid var(--red); }
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  width: 480px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  transform: scale(0.95);
+  transition: transform 0.2s;
+}
+
+.modal-overlay.open .modal { transform: scale(1); }
+
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.modal-body { padding: 20px 24px; }
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  padding: 2px;
+}
+
+.close-btn:hover { color: var(--text); }
+
+/* ── Workload Indicator ── */
+.workload-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 10px; }
+
+/* ── Rationale Tag ── */
+.rationale-mono {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  background: var(--bg3);
+  border-radius: 6px;
+  padding: 8px 10px;
+  line-height: 1.7;
+  word-break: break-word;
+}
+
+/* ─── Animated Header Line ─── */
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-heading {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.page-heading span {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.page-sub {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 4px;
+}
+
+/* ── Tag chips ── */
+.tag-chip {
+  display: inline-block;
+  background: rgba(108,99,255,0.12);
+  border: 1px solid rgba(108,99,255,0.2);
+  color: var(--accent2);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-family: var(--mono);
+  margin: 1px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">PDDE</div>
+    <div class="logo-sub">Delegation Engine v1.0</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" data-page="dashboard">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-section">Manage</div>
+    <div class="nav-item" data-page="members">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"/></svg>
+      Team Members
+    </div>
+    <div class="nav-item" data-page="tasks">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
+      Tasks
+    </div>
+    <div class="nav-section">Engine</div>
+    <div class="nav-item" data-page="delegate">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+      Run Delegation
+    </div>
+    <div class="nav-item" data-page="history">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+      History
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="version-tag">PDDE · Aarushi Garg · 2025</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="stat-pill">Members: <span id="tp-members">—</span></div>
+    <div class="stat-pill">Tasks: <span id="tp-tasks">—</span></div>
+    <div class="stat-pill">Delegated: <span id="tp-delegated">—</span></div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div class="page-heading">System <span>Overview</span></div>
+        <div class="page-sub">Real-time delegation intelligence at a glance</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card" style="--accent-line: var(--accent);">
+          <div class="stat-value" id="ds-members">—</div>
+          <div class="stat-label">Team Members</div>
+        </div>
+        <div class="stat-card" style="--accent-line: var(--yellow);">
+          <div class="stat-value" id="ds-tasks">—</div>
+          <div class="stat-label">Total Tasks</div>
+        </div>
+        <div class="stat-card" style="--accent-line: var(--green);">
+          <div class="stat-value" id="ds-delegated">—</div>
+          <div class="stat-label">Delegated</div>
+        </div>
+        <div class="stat-card" style="--accent-line: var(--red);">
+          <div class="stat-value" id="ds-pending">—</div>
+          <div class="stat-label">Pending</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Team Workload</div>
+              <div class="card-sub">Current load per member (1–10)</div>
+            </div>
+          </div>
+          <div id="workload-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Delegations</div>
+              <div class="card-sub">Last 5 decisions made</div>
+            </div>
+          </div>
+          <div id="recent-delegations"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TEAM MEMBERS ── -->
+    <div id="page-members" class="page">
+      <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;">
+        <div>
+          <div class="page-heading">Team <span>Members</span></div>
+          <div class="page-sub">Manage your team's profiles and capabilities</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-add-member')">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+          Add Member
+        </button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Skill</th>
+                <th>Reliability</th>
+                <th>Workload</th>
+                <th>Expertise</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="members-table-body">
+              <tr><td colspan="7"><div class="empty"><div class="empty-icon">👥</div><div class="empty-title">No members yet</div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TASKS ── -->
+    <div id="page-tasks" class="page">
+      <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;">
+        <div>
+          <div class="page-heading">Task <span>Queue</span></div>
+          <div class="page-sub">Enter and track tasks requiring delegation</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-add-task')">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+          Add Task
+        </button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Urgency</th>
+                <th>Importance</th>
+                <th>Risk</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tasks-table-body">
+              <tr><td colspan="7"><div class="empty"><div class="empty-icon">📋</div><div class="empty-title">No tasks yet</div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DELEGATION ENGINE ── -->
+    <div id="page-delegate" class="page">
+      <div class="page-header">
+        <div class="page-heading">Delegation <span>Engine</span></div>
+        <div class="page-sub">AI-powered task assignment with scoring rationale</div>
+      </div>
+      <div class="grid-2" style="align-items:start;">
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Select Task</div>
+                <div class="card-sub">Choose a pending task to delegate</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pending Tasks</label>
+              <select class="form-select" id="delegate-task-select">
+                <option value="">— Select a task —</option>
+              </select>
+            </div>
+            <div id="task-preview" style="display:none;" class="card" style="background:var(--bg3);margin-top:12px;"></div>
+            <div style="margin-top:14px;">
+              <button class="btn btn-primary" style="width:100%;" onclick="runDelegation()">
+                <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+                Run Engine
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="delegation-result" style="display:none;">
+          <!-- filled by JS -->
+        </div>
+      </div>
+      <div id="ranking-panel" style="display:none; margin-top:16px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Full Rankings</div>
+            <div class="card-sub">All members scored for this task</div>
+          </div>
+          <div id="ranking-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── HISTORY ── -->
+    <div id="page-history" class="page">
+      <div class="page-header">
+        <div class="page-heading">Delegation <span>History</span></div>
+        <div class="page-sub">Audit log of all confirmed delegation decisions</div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Assigned To</th>
+                <th>Role</th>
+                <th>Score</th>
+                <th>Match</th>
+                <th>Date</th>
+                <th>Rationale</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body">
+              <tr><td colspan="7"><div class="empty"><div class="empty-icon">🕓</div><div class="empty-title">No history yet</div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ── MODALS ── -->
+
+<!-- Add Member -->
+<div class="modal-overlay" id="modal-add-member">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Team Member</div>
+      <button class="close-btn" onclick="closeModal('modal-add-member')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input class="form-input" id="m-name" placeholder="e.g. Priya Sharma">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role *</label>
+          <input class="form-input" id="m-role" placeholder="e.g. Backend Developer">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Skill Level — <span id="m-skill-val">5</span>/10</label>
+        <div class="range-group">
+          <input type="range" class="range-input" id="m-skill" min="1" max="10" value="5" oninput="document.getElementById('m-skill-val').textContent=this.value">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Reliability — <span id="m-rel-val">5</span>/10</label>
+        <div class="range-group">
+          <input type="range" class="range-input" id="m-reliability" min="1" max="10" value="5" oninput="document.getElementById('m-rel-val').textContent=this.value">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Current Workload — <span id="m-wl-val">5</span>/10</label>
+        <div class="range-group">
+          <input type="range" class="range-input" id="m-workload" min="1" max="10" value="5" oninput="document.getElementById('m-wl-val').textContent=this.value">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Expertise Tags (comma-separated)</label>
+        <input class="form-input" id="m-tags" placeholder="e.g. Python, API, ML">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-member')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitMember()">Add Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Task -->
+<div class="modal-overlay" id="modal-add-task">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New Task</div>
+      <button class="close-btn" onclick="closeModal('modal-add-task')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Task Title *</label>
+        <input class="form-input" id="t-title" placeholder="e.g. Implement Auth Module">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="t-desc" placeholder="Brief task description..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Required Skill / Domain</label>
+        <input class="form-input" id="t-skill" placeholder="e.g. Spring Security, Databases">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Urgency — <span id="t-urg-val">5</span>/10</label>
+        <input type="range" class="range-input" id="t-urgency" min="1" max="10" value="5" oninput="document.getElementById('t-urg-val').textContent=this.value" style="width:100%">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Importance — <span id="t-imp-val">5</span>/10</label>
+        <input type="range" class="range-input" id="t-importance" min="1" max="10" value="5" oninput="document.getElementById('t-imp-val').textContent=this.value" style="width:100%">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Risk Level — <span id="t-risk-val">5</span>/10</label>
+        <input type="range" class="range-input" id="t-risk" min="1" max="10" value="5" oninput="document.getElementById('t-risk-val').textContent=this.value" style="width:100%">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-task')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitTask()">Add Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delegation Modal -->
+<div class="modal-overlay" id="modal-confirm-delegate">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Confirm Delegation</div>
+      <button class="close-btn" onclick="closeModal('modal-confirm-delegate')">✕</button>
+    </div>
+    <div class="modal-body" id="confirm-modal-body">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-confirm-delegate')">Cancel</button>
+      <button class="btn btn-green" id="confirm-delegate-btn">Confirm & Delegate</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ─── Navigation ─────────────────────────────────────────────────────────────
+const pages = {
+  'dashboard': 'Dashboard',
+  'members': 'Team Members',
+  'tasks': 'Tasks',
+  'delegate': 'Delegation Engine',
+  'history': 'History'
+};
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const page = item.dataset.page;
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById('page-' + page).classList.add('active');
+    document.getElementById('topbar-title').textContent = pages[page];
+    if (page === 'dashboard') loadDashboard();
+    if (page === 'members') loadMembers();
+    if (page === 'tasks') loadTasks();
+    if (page === 'delegate') loadDelegateSelects();
+    if (page === 'history') loadHistory();
+  });
+});
+
+// ─── Modals ──────────────────────────────────────────────────────────────────
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// ─── Toast ───────────────────────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type === 'success' ? '✓' : '✗'}</span> ${msg}`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ─── API Helpers ─────────────────────────────────────────────────────────────
+async function api(url, method='GET', body=null) {
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  return res.json();
+}
+
+// ─── Dashboard ───────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  const stats = await api('/api/stats');
+  document.getElementById('ds-members').textContent = stats.total_members;
+  document.getElementById('ds-tasks').textContent = stats.total_tasks;
+  document.getElementById('ds-delegated').textContent = stats.delegated_tasks;
+  document.getElementById('ds-pending').textContent = stats.pending_tasks;
+  document.getElementById('tp-members').textContent = stats.total_members;
+  document.getElementById('tp-tasks').textContent = stats.total_tasks;
+  document.getElementById('tp-delegated').textContent = stats.delegated_tasks;
+
+  // Workload chart
+  const wc = document.getElementById('workload-chart');
+  if (!stats.member_load.length) {
+    wc.innerHTML = `<div class="empty"><div class="empty-icon">📊</div><div class="empty-title">Add team members first</div></div>`;
+  } else {
+    wc.innerHTML = stats.member_load.map(m => {
+      const pct = m.workload * 10;
+      const color = m.workload >= 8 ? 'var(--red)' : m.workload >= 5 ? 'var(--yellow)' : 'var(--green)';
+      return `<div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:12px;color:var(--text)">${m.name}</span>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--text2)">${m.workload}/10</span>
+        </div>
+        <div class="score-bar"><div class="score-bar-fill" style="width:${pct}%;background:${color};"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  // Recent delegations
+  const history = await api('/api/history');
+  const rd = document.getElementById('recent-delegations');
+  const recent = history.slice(0, 5);
+  if (!recent.length) {
+    rd.innerHTML = `<div class="empty"><div class="empty-icon">🕓</div><div class="empty-title">No delegations yet</div></div>`;
+  } else {
+    rd.innerHTML = recent.map(h => `
+      <div class="rank-item">
+        <div class="rank-avatar">${h.member_name[0]}</div>
+        <div style="flex:1;">
+          <div style="font-size:12px;color:var(--text);font-weight:500;">${h.task_title}</div>
+          <div style="font-size:11px;color:var(--text2);">${h.member_name} · ${h.member_role}</div>
+        </div>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--green)">${h.delegation_score.toFixed(1)}</div>
+      </div>`).join('');
+  }
+}
+
+// ─── Members ─────────────────────────────────────────────────────────────────
+async function loadMembers() {
+  const members = await api('/api/members');
+  const tbody = document.getElementById('members-table-body');
+  if (!members.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">👥</div><div class="empty-title">No members yet</div><div class="empty-sub">Click "Add Member" to get started</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = members.map(m => {
+    const wlColor = m.current_workload >= 8 ? 'var(--red)' : m.current_workload >= 5 ? 'var(--yellow)' : 'var(--green)';
+    const tags = m.expertise_tags ? m.expertise_tags.split(',').map(t => `<span class="tag-chip">${t.trim()}</span>`).join('') : '—';
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:11px;color:white;flex-shrink:0;">${m.name[0]}</div>
+          ${m.name}
+        </div>
+      </td>
+      <td>${m.role}</td>
+      <td><span class="badge badge-purple">${m.skill_level}/10</span></td>
+      <td><span class="badge badge-green">${m.reliability}/10</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="workload-dot" style="background:${wlColor}"></div>
+          ${m.current_workload}/10
+        </div>
+      </td>
+      <td>${tags}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deleteMember(${m.id})">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function submitMember() {
+  const name = document.getElementById('m-name').value.trim();
+  const role = document.getElementById('m-role').value.trim();
+  if (!name || !role) { toast('Name and Role are required', 'error'); return; }
+  await api('/api/members', 'POST', {
+    name, role,
+    skill_level: document.getElementById('m-skill').value,
+    reliability: document.getElementById('m-reliability').value,
+    current_workload: document.getElementById('m-workload').value,
+    expertise_tags: document.getElementById('m-tags').value
+  });
+  closeModal('modal-add-member');
+  toast('Member added successfully');
+  loadMembers();
+  loadDashboard();
+  // Reset
+  ['m-name','m-role','m-tags'].forEach(id => document.getElementById(id).value='');
+  ['m-skill','m-reliability','m-workload'].forEach(id => { document.getElementById(id).value=5; });
+  document.getElementById('m-skill-val').textContent='5';
+  document.getElementById('m-rel-val').textContent='5';
+  document.getElementById('m-wl-val').textContent='5';
+}
+
+async function deleteMember(id) {
+  await api(`/api/members/${id}`, 'DELETE');
+  toast('Member removed');
+  loadMembers();
+  loadDashboard();
+}
+
+// ─── Tasks ───────────────────────────────────────────────────────────────────
+async function loadTasks() {
+  const tasks = await api('/api/tasks');
+  const tbody = document.getElementById('tasks-table-body');
+  if (!tasks.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">📋</div><div class="empty-title">No tasks yet</div><div class="empty-sub">Click "Add Task" to get started</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = tasks.map(t => {
+    const urgBadge = t.urgency >= 7 ? 'badge-red' : t.urgency >= 4 ? 'badge-yellow' : 'badge-green';
+    const impBadge = t.importance >= 7 ? 'badge-red' : t.importance >= 4 ? 'badge-yellow' : 'badge-green';
+    const riskBadge = t.risk_level >= 7 ? 'badge-red' : t.risk_level >= 4 ? 'badge-yellow' : 'badge-green';
+    const statusBadge = t.status === 'delegated' ? 'badge-green' : 'badge-gray';
+    return `<tr>
+      <td>${t.title}</td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)">${t.description || '—'}</td>
+      <td><span class="badge ${urgBadge}">${t.urgency}/10</span></td>
+      <td><span class="badge ${impBadge}">${t.importance}/10</span></td>
+      <td><span class="badge ${riskBadge}">${t.risk_level}/10</span></td>
+      <td><span class="badge ${statusBadge}">${t.status}</span></td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deleteTask(${t.id})">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function submitTask() {
+  const title = document.getElementById('t-title').value.trim();
+  if (!title) { toast('Title is required', 'error'); return; }
+  await api('/api/tasks', 'POST', {
+    title,
+    description: document.getElementById('t-desc').value,
+    urgency: document.getElementById('t-urgency').value,
+    importance: document.getElementById('t-importance').value,
+    risk_level: document.getElementById('t-risk').value,
+    required_skill: document.getElementById('t-skill').value
+  });
+  closeModal('modal-add-task');
+  toast('Task added successfully');
+  loadTasks();
+  loadDashboard();
+}
+
+async function deleteTask(id) {
+  await api(`/api/tasks/${id}`, 'DELETE');
+  toast('Task removed');
+  loadTasks();
+  loadDashboard();
+}
+
+// ─── Delegation Engine ────────────────────────────────────────────────────────
+let currentDelegation = null;
+
+async function loadDelegateSelects() {
+  const tasks = await api('/api/tasks');
+  const sel = document.getElementById('delegate-task-select');
+  const pending = tasks.filter(t => t.status === 'pending');
+  sel.innerHTML = `<option value="">— Select a task —</option>`;
+  pending.forEach(t => {
+    sel.innerHTML += `<option value="${t.id}">${t.title}</option>`;
+  });
+  document.getElementById('delegation-result').style.display = 'none';
+  document.getElementById('ranking-panel').style.display = 'none';
+}
+
+document.getElementById('delegate-task-select').addEventListener('change', async function() {
+  const id = this.value;
+  const preview = document.getElementById('task-preview');
+  if (!id) { preview.style.display='none'; return; }
+  const tasks = await api('/api/tasks');
+  const task = tasks.find(t => t.id == id);
+  if (!task) return;
+  preview.style.display = 'block';
+  preview.style.background = 'var(--bg3)';
+  preview.style.padding = '14px';
+  preview.style.marginTop = '12px';
+  preview.innerHTML = `
+    <div style="font-weight:600;font-size:13px;color:var(--text);margin-bottom:8px;">${task.title}</div>
+    <div class="meter-group">
+      <div class="meter"><div class="meter-val" style="color:var(--red)">${task.urgency}</div><div class="meter-label">Urgency</div></div>
+      <div class="meter"><div class="meter-val" style="color:var(--yellow)">${task.importance}</div><div class="meter-label">Importance</div></div>
+      <div class="meter"><div class="meter-val" style="color:var(--accent2)">${task.risk_level}</div><div class="meter-label">Risk</div></div>
+    </div>`;
+});
+
+async function runDelegation() {
+  const taskId = document.getElementById('delegate-task-select').value;
+  if (!taskId) { toast('Please select a task first', 'error'); return; }
+  const data = await api(`/api/delegate/${taskId}`);
+  if (data.error) { toast(data.error, 'error'); return; }
+
+  currentDelegation = data;
+  const ranked = data.ranked_members;
+  const top = ranked[0];
+  const task = data.task;
+
+  // Score color
+  const scoreColor = top.delegation_score >= 80 ? 'var(--green)' : top.delegation_score >= 60 ? 'var(--yellow)' : 'var(--red)';
+
+  const resultEl = document.getElementById('delegation-result');
+  resultEl.style.display = 'block';
+  resultEl.innerHTML = `
+    <div class="result-panel">
+      <div class="result-winner">
+        <div class="winner-avatar">${top.name[0]}</div>
+        <div class="winner-info">
+          <div class="winner-name">${top.name}</div>
+          <div class="winner-role">${top.role}</div>
+          <div style="margin-top:6px;"><span class="badge badge-green">${top.recommendation_label}</span></div>
+        </div>
+        <div class="winner-score">
+          <div class="winner-score-val" style="background:linear-gradient(135deg,${scoreColor},${scoreColor}aa);-webkit-background-clip:text;">${top.delegation_score}</div>
+          <div class="winner-score-label">Score / 100</div>
+        </div>
+      </div>
+      <div class="result-breakdown">
+        <div class="breakdown-row"><span class="breakdown-label">Skill Level</span><span class="breakdown-val">${top.skill_level}/10</span></div>
+        <div class="breakdown-row"><span class="breakdown-label">Reliability</span><span class="breakdown-val">${top.reliability}/10</span></div>
+        <div class="breakdown-row"><span class="breakdown-label">Availability</span><span class="breakdown-val">${10 - top.current_workload}/10</span></div>
+        <div class="breakdown-row" style="border:none;padding-bottom:0;">
+          <span class="breakdown-label">Scoring Rationale</span>
+        </div>
+        <div class="rationale-mono" style="margin-top:6px;">${top.rationale}</div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-green" style="width:100%;" onclick="openConfirmDelegation(${task.id}, ${top.id}, ${top.delegation_score})">
+            ✓ Confirm & Assign to ${top.name}
+          </button>
+        </div>
+      </div>
+    </div>`;
+
+  // Ranking
+  const rankPanel = document.getElementById('ranking-panel');
+  rankPanel.style.display = 'block';
+  document.getElementById('ranking-list').innerHTML = ranked.map((m, i) => {
+    const fillColor = m.delegation_score >= 80 ? 'var(--green)' : m.delegation_score >= 60 ? 'var(--yellow)' : 'var(--red)';
+    return `<div class="rank-item">
+      <div class="rank-num ${i===0?'first':i===1?'second':''}">${i===0?'★':i+1}</div>
+      <div class="rank-avatar">${m.name[0]}</div>
+      <div style="flex:1;">
+        <div style="font-size:13px;color:var(--text);font-weight:500;">${m.name}</div>
+        <div style="font-size:11px;color:var(--text2);">${m.role}</div>
+      </div>
+      <div style="width:120px;">
+        <div class="score-bar-wrap">
+          <div class="score-bar"><div class="score-bar-fill" style="width:${m.delegation_score}%;background:${fillColor};"></div></div>
+          <div class="score-text" style="color:${fillColor}">${m.delegation_score}</div>
+        </div>
+        <div style="text-align:right;margin-top:2px;"><span class="badge" style="background:rgba(255,255,255,0.05);color:var(--text3);font-size:9px;">${m.recommendation_label}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openConfirmDelegation(taskId, memberId, score) {
+  const top = currentDelegation.ranked_members[0];
+  const task = currentDelegation.task;
+  document.getElementById('confirm-modal-body').innerHTML = `
+    <div style="text-align:center;padding:12px 0;">
+      <div style="font-size:40px;margin-bottom:12px;">🎯</div>
+      <div style="font-family:var(--display);font-size:16px;font-weight:700;margin-bottom:6px;">Assign "${task.title}"</div>
+      <div style="color:var(--text2);font-size:13px;">to <strong style="color:var(--accent2)">${top.name}</strong> with a delegation score of <strong style="color:var(--green)">${score}/100</strong></div>
+    </div>`;
+  document.getElementById('confirm-delegate-btn').onclick = async () => {
+    await api('/api/delegate/confirm', 'POST', {
+      task_id: taskId, member_id: memberId, score, rationale: top.rationale
+    });
+    closeModal('modal-confirm-delegate');
+    toast(`Task delegated to ${top.name}!`);
+    document.getElementById('delegation-result').style.display='none';
+    document.getElementById('ranking-panel').style.display='none';
+    loadDelegateSelects();
+    loadDashboard();
+  };
+  openModal('modal-confirm-delegate');
+}
+
+// ─── History ─────────────────────────────────────────────────────────────────
+async function loadHistory() {
+  const history = await api('/api/history');
+  const tbody = document.getElementById('history-table-body');
+  if (!history.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">🕓</div><div class="empty-title">No history yet</div><div class="empty-sub">Run the delegation engine on a task to see records here</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = history.map(h => {
+    const label = h.delegation_score >= 80 ? 'Excellent' : h.delegation_score >= 65 ? 'Good' : h.delegation_score >= 50 ? 'Fair' : 'Poor';
+    const labelClass = h.delegation_score >= 80 ? 'badge-green' : h.delegation_score >= 65 ? 'badge-purple' : h.delegation_score >= 50 ? 'badge-yellow' : 'badge-red';
+    const date = new Date(h.delegated_at).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'});
+    return `<tr>
+      <td>${h.task_title}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div style="width:22px;height:22px;border-radius:5px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:white;">${h.member_name[0]}</div>
+          ${h.member_name}
+        </div>
+      </td>
+      <td style="color:var(--text2)">${h.member_role}</td>
+      <td style="font-family:var(--mono);color:var(--green)">${h.delegation_score.toFixed(1)}</td>
+      <td><span class="badge ${labelClass}">${label}</span></td>
+      <td style="color:var(--text2);font-size:11px;">${date}</td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-family:var(--mono);color:var(--text3)">${h.rationale}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+loadDashboard();
+</script>
+</body>
+</html>
